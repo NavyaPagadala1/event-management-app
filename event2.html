@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Event</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f8f9fa;
+      color: #333;
+    }
+    header {
+      background: #0044cc;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    .event-list, .register-form {
+      max-width: 600px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #0044cc;
+    }
+    ul {
+ list-style: none;
+      padding: 0;
+    }
+    li {
+      background: #eef3ff;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    form input, form button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    form button {
+      background: #0044cc;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    form button:hover {
+      background: #0033aa;
+    }
+    .success {
+      color: green;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+    <header>
+    <h1>XYZ College Annual Fest</h1>
+    <p>Join us for an unforgettable event!</p>
+  </header>
+
+  <section class="event-list">
+    <h2>Upcoming Events</h2>
+    <ul>
+      <li>🎤 Singing Competition - 25th Aug</li>
+      <li>🎭 Drama Night - 26th Aug</li>
+      <li>⚽ Sports Day - 27th Aug</li>
+      <li>🎶 DJ Night - 28th Aug</li>
+    </ul>
+  </section>
+
+  <section class="register-form">
+    <h2>Register Now</h2>
+    <form id="eventForm">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <input type="email" id="email" placeholder="Email Address" required>
+      <input type="text" id="event" placeholder="Event Name" required>
+      <button type="submit">Submit</button>
+    </form>
+    <p id="message" class="success"></p>
+  </section>
+
+  <script>
+    const form = document.getElementById('eventForm');
+    const message = document.getElementById('message');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const event = document.getElementById('event').value.trim();
+
+      if (!name || !email || !event) {
+        alert("Please fill out all fields!");
+        return;
+      }
+
+      // Very basic email check
+      if (!email.includes("@")) {
+        alert("Please enter a valid email address!");
+        return;
+      }
+
+      message.textContent = Thank you, ${name}! You have registered for ${event}.;
+      form.reset();
+
+      // Hide the success message after 5 seconds
+      setTimeout(() => {
+        message.textContent = '';
+    message.textContent = '';
+      }, 5000);
+    });
+  </script>
+</body>
+</html>

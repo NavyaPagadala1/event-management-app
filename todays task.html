@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Manager</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Navbar container */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #2a9d8f;
+      padding: 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    /* Logo */
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+    }
+
+    /* Navbar links */
+    .nav-links {
+      display: flex;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links li {
+      margin: 0 15px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: #ffd166;
+    }
+
+    /* Hamburger menu for mobile */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .menu-toggle div {
+      width: 25px;
+      height: 3px;
+      background: white;
+      margin: 4px 0;
+      transition: 0.4s;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        background: #21867a;
+        position: absolute;
+        top: 60px;
+        left: 0;
+      }
+
+      .nav-links.active {
+        display: flex;
+      }
+
+      .menu-toggle {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>📅 Event Manager</h1>
+  <nav class="navbar">
+    <div class="logo">🎓 College Events</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#events">Events</a></li>
+      <li><a href="#calendar">Calendar</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="menu-toggle" id="menuToggle">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+  </nav>
+  <div class="container">
+    <h2>Add Event</h2>
+    <input type="text" id="title" placeholder="Event Title">
+    <input type="date" id="date">
+    <textarea id="description" placeholder="Event Description"></textarea>
+    <button onclick="addEvent()">Add Event</button>
+
+    <h2>Search Events</h2>
+    <input type="date" id="searchDate" onchange="searchEvents()">
+
+    <h2>View</h2>
+    <select id="viewSelect" onchange="toggleView()">
+      <option value="list">List View</option>
+      <option value="calendar">Calendar View</option>
+    </select>
+
+    <div id="listView" class="event-list"></div>
+    <div id="calendarView" class="calendar" style="display:none;"></div>
+  </div>
+
+  <script>
+    let events = [];
+
+    function addEvent() {
+      let title = document.getElementById("title").value;
+      let date = document.getElementById("date").value;
+      let description = document.getElementById("description").value;
+
+      if(title && date) {
+        events.push({title, date, description});
+        displayEvents();
+        document.getElementById("title").value = "";
+        document.getElementById("date").value = "";
+        document.getElementById("description").value = "";
+      } else {
+        alert("Please fill in at least title and date.");
+      }
+    }
+
+    function displayEvents(filtered = null) {
+      let listView = document.getElementById("listView");
+      listView.innerHTML = "";
+      let today = new Date().toISOString().split('T')[0];
+
+      (filtered || events).forEach(e => {
+        let div = document.createElement("div");
+        div.className = "event";
+        if (e.date === today) div.classList.add("today");
+        div.innerHTML = `<strong>${e.title}</strong> - ${e.date}<br>${e.description}`;
+        listView.appendChild(div);
+      });
+
+      generateCalendar();
+    }
+
+    function searchEvents() {
+      let searchDate = document.getElementById("searchDate").value;
+      if(searchDate) {
+        let filtered = events.filter(e => e.date === searchDate);
+        displayEvents(filtered);
+      } else {
+        displayEvents();
+      }
+    }
+
+    function toggleView() {
+      let view = document.getElementById("viewSelect").value;
+      document.getElementById("listView").style.display = (view === "list") ? "block" : "none";
+      document.getElementById("calendarView").style.display = (view === "calendar") ? "block" : "none";
+    }
+
+    function generateCalendar() {
+      let calendarView = document.getElementById("calendarView");
+      calendarView.innerHTML = "";
+      let today = new Date().toISOString().split('T')[0];
+      let date = new Date();
+      let year = date.getFullYear();
+      let month = date.getMonth();
+
+      let firstDay = new Date(year, month, 1).getDay();
+      let daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let table = "<table><tr>";
+      let days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      days.forEach(d => table += `<th>${d}</th>`);
+      table += "</tr><tr>";
+
+      for(let i=0; i<firstDay; i++) table += "<td></td>";
+
+      for(let d=1; d<=daysInMonth; d++) {
+        let fullDate = `${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        let eventToday = events.find(e => e.date === fullDate);
+        let highlight = (fullDate === today) ? "style='background:#ffd166;'" : "";
+        table += `<td ${highlight}>${d}${eventToday ? "<br>📌" : ""}</td>`;
+        if((d + firstDay) % 7 === 0) table += "</tr><tr>";
+      }
+
+      table += "</tr></table>";
+      calendarView.innerHTML = table;
+    }
+
+    displayEvents();
+  </script>
+</body>
+</html>
